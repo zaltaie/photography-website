@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+
+# Build output
+dist/
+build/
+out/
+.cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Large image assets (use CDN or Git LFS for originals)
+# images/**/*.tif
+# images/**/*.psd
+# images/**/*.raw
+# images/**/*.cr2
+# images/**/*.nef
+
+# Compressed delivery zips
+*.zip
