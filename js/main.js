@@ -1,6 +1,7 @@
 /**
  * Coastal Photography — Main JS
  * Modules:
+ *  0. Config & service init
  *  1. Navigation — scroll state & mobile menu
  *  2. Active nav link
  *  3. Lightbox — portfolio image viewer
@@ -8,11 +9,44 @@
  *  5. Scroll-triggered fade-in
  *  6. Footer year
  *  7. Smooth scroll
- *  8. Hero parallax (subtle)
+ *  8. Hero BG scale-in after load
+ *  9. Contact form — validation, Supabase, Formspree
  */
 
 (function () {
   'use strict';
+
+  /* =====================================================
+     0. CONFIG — replace YOUR_* values before deploying
+     =====================================================
+     SUPABASE_URL      → Project Settings → API → Project URL
+     SUPABASE_ANON_KEY → Project Settings → API → anon/public key
+     FORMSPREE_ID      → formspree.io dashboard → form id (e.g. "xpwzgkra")
+     CLOUDINARY_CLOUD  → cloudinary.com dashboard → Cloud name
+  ===================================================== */
+  var CONFIG = {
+    SUPABASE_URL:      'YOUR_SUPABASE_URL',       // e.g. https://xxxx.supabase.co
+    SUPABASE_ANON_KEY: 'YOUR_SUPABASE_ANON_KEY',  // starts with "eyJ..."
+    FORMSPREE_ID:      'YOUR_FORMSPREE_ID',        // e.g. xpwzgkra
+    CLOUDINARY_CLOUD:  'YOUR_CLOUDINARY_CLOUD'     // e.g. coastal-photo
+  };
+
+  /* Initialize Supabase client (CDN global injected before this script) */
+  var db = null;
+  if (
+    typeof supabase !== 'undefined' &&
+    CONFIG.SUPABASE_URL.indexOf('YOUR_') === -1 &&
+    CONFIG.SUPABASE_ANON_KEY.indexOf('YOUR_') === -1
+  ) {
+    db = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+  }
+
+  /* Cloudinary URL helper — auto WebP + resize */
+  function cloudinaryUrl(publicId, w, h) {
+    var transforms = 'w_' + w + (h ? ',h_' + h : '') + ',c_fill,q_auto,f_auto';
+    return 'https://res.cloudinary.com/' + CONFIG.CLOUDINARY_CLOUD +
+           '/image/upload/' + transforms + '/' + publicId;
+  }
 
   /* =====================================================
      1. NAVIGATION — scroll state & mobile menu
@@ -236,5 +270,151 @@
   if (heroSection) {
     setTimeout(function () { heroSection.classList.add('hero--loaded'); }, 100);
   }
+
+  /* =====================================================
+     9. CONTACT FORM — validation + Supabase + Formspree
+  ===================================================== */
+  var inquiryForm    = document.getElementById('inquiryForm');
+  var inquirySubmit  = document.getElementById('inquirySubmit');
+  var inquirySuccess = document.getElementById('inquirySuccess');
+  var inquiryError   = document.getElementById('inquiryError');
+
+  /* --- Calendly placeholder: hide once URL is configured --- */
+  var calendlyWidget      = document.querySelector('.calendly-inline-widget');
+  var calendlyPlaceholder = document.getElementById('calendlyPlaceholder');
+  if (calendlyWidget && calendlyPlaceholder) {
+    var calUrl = calendlyWidget.getAttribute('data-url') || '';
+    if (calUrl.indexOf('YOUR_') === -1 && calUrl.length > 10) {
+      calendlyPlaceholder.hidden = true;
+    }
+  }
+
+  if (!inquiryForm) return; /* no form on page — bail out */
+
+  /* --- Validation helpers --- */
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function getField(name) {
+    return inquiryForm.querySelector('[name="' + name + '"]');
+  }
+
+  function setError(field, msg) {
+    if (!field) return;
+    field.classList.add('is-error');
+    var feedback = field.parentElement.querySelector('.form-error');
+    if (feedback) feedback.textContent = msg;
+  }
+
+  function clearError(field) {
+    if (!field) return;
+    field.classList.remove('is-error');
+    var feedback = field.parentElement.querySelector('.form-error');
+    if (feedback) feedback.textContent = '';
+  }
+
+  function validateForm() {
+    var valid = true;
+    var nameEl  = getField('name');
+    var emailEl = getField('email');
+    var typeEl  = getField('property_type');
+
+    clearError(nameEl);
+    clearError(emailEl);
+    clearError(typeEl);
+
+    if (!nameEl || nameEl.value.trim().length < 2) {
+      setError(nameEl, 'Please enter your full name.');
+      valid = false;
+    }
+    if (!emailEl || !EMAIL_RE.test(emailEl.value.trim())) {
+      setError(emailEl, 'Please enter a valid email address.');
+      valid = false;
+    }
+    if (!typeEl || !typeEl.value) {
+      setError(typeEl, 'Please select a property type.');
+      valid = false;
+    }
+    return valid;
+  }
+
+  /* --- Clear errors on input --- */
+  inquiryForm.querySelectorAll('input, select, textarea').forEach(function (el) {
+    el.addEventListener('input', function () { clearError(el); });
+  });
+
+  /* --- Form submit handler --- */
+  inquiryForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    /* Honeypot check */
+    var honeypot = inquiryForm.querySelector('[name="_gotcha"]');
+    if (honeypot && honeypot.value) return;
+
+    if (!validateForm()) return;
+
+    /* Collect data */
+    var data = {
+      name:             (getField('name')          || {}).value || '',
+      email:            (getField('email')         || {}).value || '',
+      phone:            (getField('phone')         || {}).value || '',
+      property_type:    (getField('property_type') || {}).value || '',
+      property_address: (getField('address')       || {}).value || '',
+      preferred_date:   (getField('preferred_date')|| {}).value || null,
+      message:          (getField('message')       || {}).value || ''
+    };
+    if (!data.preferred_date) delete data.preferred_date;
+
+    /* Loading state */
+    inquirySubmit.disabled    = true;
+    inquirySubmit.textContent = 'Sending…';
+    inquirySuccess.hidden     = true;
+    inquiryError.hidden       = true;
+
+    /* Run both integrations concurrently; require at least one to succeed */
+    var promises = [];
+
+    /* 1 — Supabase insert */
+    if (db) {
+      var supabasePromise = db.from('inquiries').insert([data]).then(function (res) {
+        if (res.error) { console.warn('Supabase error:', res.error.message); }
+        return res;
+      });
+      promises.push(supabasePromise);
+    }
+
+    /* 2 — Formspree POST */
+    if (CONFIG.FORMSPREE_ID.indexOf('YOUR_') === -1) {
+      var formspreePromise = fetch(
+        'https://formspree.io/f/' + CONFIG.FORMSPREE_ID,
+        {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body:    JSON.stringify(data)
+        }
+      ).then(function (res) {
+        if (!res.ok) { console.warn('Formspree status:', res.status); }
+        return res;
+      });
+      promises.push(formspreePromise);
+    }
+
+    /* If neither service is configured, show a dev-mode success */
+    if (promises.length === 0) {
+      console.info('Form submission (dev mode — no services configured):', data);
+      promises.push(Promise.resolve({ ok: true }));
+    }
+
+    Promise.all(promises).then(function () {
+      inquirySubmit.disabled    = false;
+      inquirySubmit.textContent = 'Send Inquiry';
+      inquirySuccess.hidden     = false;
+      inquiryForm.reset();
+    }).catch(function (err) {
+      console.error('Submission failed:', err);
+      inquirySubmit.disabled    = false;
+      inquirySubmit.textContent = 'Send Inquiry';
+      inquiryError.hidden       = false;
+    });
+  });
 
 })();

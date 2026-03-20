@@ -12,6 +12,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+
+  <!-- ── ANALYTICS: Plausible ────────────────────────────────────────
+       Sign up at plausible.io → add your site → replace YOUR_DOMAIN
+       Example: data-domain="coastalphotography.ca"
+  ──────────────────────────────────────────────────────────────────── -->
+  <script defer data-domain="YOUR_DOMAIN" src="https://plausible.io/js/script.js"></script>
 </head>
 <body>
 
@@ -331,32 +337,232 @@
   </section>
 
   <!-- ================================================
-       CTA / BOOKING  (also serves as Contact)
+       CONTACT — Inquiry Form + Calendly Schedule
   ================================================ -->
-  <section class="booking-cta" id="contact" aria-labelledby="cta-title">
-    <div class="container booking-cta__inner">
-      <p class="section-eyebrow section-eyebrow--light">Get in Touch</p>
-      <h2 class="booking-cta__title" id="cta-title">Ready to Make Your<br>Listing Stand Out?</h2>
-      <p class="booking-cta__sub">We respond within one business day. Greater Vancouver and all of BC. Travel anywhere.</p>
-      <div class="booking-cta__actions">
-        <a href="mailto:hello@coastalphotography.ca" class="btn btn--lime">Book Your Shoot</a>
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="container">
+
+      <div class="section-header">
+        <p class="section-eyebrow">Get in Touch</p>
+        <h2 class="section-title" id="contact-title">Two Ways to Start</h2>
+        <p class="section-subtitle">Send us a message or grab a time on our calendar — whichever works for you.</p>
       </div>
-      <div class="booking-cta__details">
-        <div class="booking-cta__detail">
-          <span class="booking-cta__detail-label">Email</span>
-          <a href="mailto:hello@coastalphotography.ca" class="booking-cta__detail-value">hello@coastalphotography.ca</a>
+
+      <div class="contact__grid">
+
+        <!-- ── LEFT: Inquiry Form ──────────────────────── -->
+        <div class="contact__col">
+          <h3 class="contact__col-title">Send an Inquiry</h3>
+
+          <!-- ── SETUP: Formspree ─────────────────────────────────────
+               1. Sign up at formspree.io
+               2. Create a new form → copy the Form ID
+               3. Replace YOUR_FORMSPREE_ID in js/main.js CONFIG block
+               Formspree sends you an email on every submission +
+               auto-replies to the client. Includes spam protection.
+          ──────────────────────────────────────────────────────────── -->
+          <!-- ── SETUP: Supabase ──────────────────────────────────────
+               Every submission is also saved to your Supabase database.
+               1. Sign up at supabase.com → create a project
+               2. Run the SQL below in Supabase → SQL Editor:
+
+               create table inquiries (
+                 id           uuid default gen_random_uuid() primary key,
+                 name         text not null,
+                 email        text not null,
+                 phone        text,
+                 property_type text,
+                 property_address text,
+                 preferred_date date,
+                 message      text,
+                 created_at   timestamptz default now()
+               );
+               alter table inquiries enable row level security;
+               create policy "anon insert" on inquiries
+                 for insert to anon with check (true);
+               create policy "auth read" on inquiries
+                 for select to authenticated using (true);
+
+               3. Settings → API → copy Project URL + anon key
+               4. Paste both into js/main.js CONFIG block
+          ──────────────────────────────────────────────────────────── -->
+
+          <form id="inquiryForm" class="inquiry-form" novalidate aria-label="Booking inquiry form">
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="inq-name">Full Name <span class="form-required" aria-hidden="true">*</span></label>
+                <input class="form-input" type="text" id="inq-name" name="name" required
+                       placeholder="Jane Smith" autocomplete="name" />
+                <span class="form-error" id="err-name" role="alert"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="inq-email">Email <span class="form-required" aria-hidden="true">*</span></label>
+                <input class="form-input" type="email" id="inq-email" name="email" required
+                       placeholder="jane@example.com" autocomplete="email" />
+                <span class="form-error" id="err-email" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="inq-phone">Phone</label>
+                <input class="form-input" type="tel" id="inq-phone" name="phone"
+                       placeholder="(604) 000-0000" autocomplete="tel" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="inq-type">Property Type <span class="form-required" aria-hidden="true">*</span></label>
+                <select class="form-select" id="inq-type" name="property_type" required>
+                  <option value="">Select…</option>
+                  <option value="real-estate">Real Estate Listing</option>
+                  <option value="str">Airbnb / VRBO / STR</option>
+                  <option value="interior">Interior &amp; Design</option>
+                  <option value="aerial">Aerial / Drone</option>
+                  <option value="luxury">Luxury / Estate</option>
+                </select>
+                <span class="form-error" id="err-type" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="inq-address">Property Address</label>
+              <input class="form-input" type="text" id="inq-address" name="property_address"
+                     placeholder="123 Main St, Vancouver, BC" autocomplete="street-address" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="inq-date">Preferred Shoot Date</label>
+              <input class="form-input" type="date" id="inq-date" name="preferred_date" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="inq-message">Notes</label>
+              <textarea class="form-textarea" id="inq-message" name="message" rows="4"
+                        placeholder="Property size, special requirements, anything that helps us prepare…"></textarea>
+            </div>
+
+            <!-- Honeypot — invisible to humans, catches bots -->
+            <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+            <button type="submit" class="btn btn--forest btn--submit" id="inquirySubmit">
+              Send Inquiry
+            </button>
+
+            <div class="form-feedback form-feedback--success" id="inquirySuccess" hidden role="status" aria-live="polite">
+              <span aria-hidden="true">✓</span> Received. We'll be in touch within one business day.
+            </div>
+            <div class="form-feedback form-feedback--error" id="inquiryError" hidden role="alert">
+              Something went wrong — please try again or email
+              <a href="mailto:hello@coastalphotography.ca">hello@coastalphotography.ca</a>
+            </div>
+
+          </form>
         </div>
-        <div class="booking-cta__detail-divider" aria-hidden="true"></div>
-        <div class="booking-cta__detail">
-          <span class="booking-cta__detail-label">Phone</span>
-          <a href="tel:+16045550100" class="booking-cta__detail-value">(604) 555-0100</a>
+
+        <!-- ── RIGHT: Calendly + Contact Details ──────── -->
+        <div class="contact__col">
+          <h3 class="contact__col-title">Schedule a Free Call</h3>
+          <p class="contact__col-desc">Prefer to talk through your project first? Book a 15-minute discovery call — no commitment.</p>
+
+          <!-- ── SETUP: Calendly ──────────────────────────────────────
+               1. Sign up free at calendly.com
+               2. Create a "15 min Discovery Call" event type
+               3. Replace YOUR_CALENDLY_USERNAME in the data-url below
+               Example: data-url="https://calendly.com/coastalphoto/15min..."
+          ──────────────────────────────────────────────────────────── -->
+          <div class="calendly-inline-widget"
+               data-url="https://calendly.com/YOUR_CALENDLY_USERNAME/15min?hide_landing_page_details=1&hide_gdpr_banner=1&primary_color=1e3d2f"
+               aria-label="Schedule a call with Coastal Photography">
+            <!-- Shown until Calendly is configured -->
+            <div class="calendly-placeholder" id="calendlyPlaceholder">
+              <div class="calendly-placeholder__icon" aria-hidden="true">📅</div>
+              <p class="calendly-placeholder__title">Configure Calendly</p>
+              <p class="calendly-placeholder__body">Sign up at <strong>calendly.com</strong>, create a 15-minute event, then replace <code>YOUR_CALENDLY_USERNAME</code> in the widget URL above.</p>
+              <a href="https://calendly.com" class="btn btn--outline" target="_blank" rel="noopener noreferrer">
+                Set Up Free →
+              </a>
+            </div>
+          </div>
+
+          <div class="contact__details">
+            <div class="contact__detail">
+              <span class="contact__detail-label">Email</span>
+              <a href="mailto:hello@coastalphotography.ca" class="contact__detail-value">hello@coastalphotography.ca</a>
+            </div>
+            <div class="contact__detail">
+              <span class="contact__detail-label">Phone</span>
+              <a href="tel:+16045550100" class="contact__detail-value">(604) 555-0100</a>
+            </div>
+            <div class="contact__detail">
+              <span class="contact__detail-label">Area</span>
+              <span class="contact__detail-value">Greater Vancouver · BC · Nationwide</span>
+            </div>
+            <div class="contact__detail">
+              <span class="contact__detail-label">Response</span>
+              <span class="contact__detail-value">Within 1 business day</span>
+            </div>
+          </div>
         </div>
-        <div class="booking-cta__detail-divider" aria-hidden="true"></div>
-        <div class="booking-cta__detail">
-          <span class="booking-cta__detail-label">Area</span>
-          <span class="booking-cta__detail-value">Greater Vancouver · BC · Nationwide</span>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================
+       SQUARE APPOINTMENTS — Secure Online Booking
+  ================================================ -->
+  <section class="square-booking" id="book" aria-labelledby="book-title">
+    <div class="container square-booking__inner">
+
+      <div class="square-booking__text">
+        <p class="section-eyebrow section-eyebrow--light">Secure Online Booking</p>
+        <h2 class="square-booking__title" id="book-title">Ready to Confirm<br>Your Date?</h2>
+        <p class="square-booking__sub">
+          Skip the back-and-forth. Book your shoot online, pay a small deposit to secure your slot,
+          and we'll handle the rest.
+        </p>
+      </div>
+
+      <!-- ── SETUP: Square Appointments ──────────────────────────────
+           1. Sign up at squareup.com/appointments (free plan available)
+           2. Enable Online Booking: Square Dashboard → Appointments → Settings
+           3. Add your services (e.g. "Real Estate Shoot — $449")
+           4. Find your Location ID: Dashboard → Locations → select location
+           5. Replace YOUR_SQUARE_LOCATION_ID below
+
+           Option A — Embed widget inline (add script tag below):
+             <script src="https://square.site/appointments/buyer/widget/YOUR_LOCATION_ID/services.js"></script>
+
+           Option B — Direct link button (already wired up, works immediately):
+             Update the href below with your booking page URL from Square dashboard
+      ──────────────────────────────────────────────────────────────── -->
+      <a href="https://squareup.com/appointments/book/YOUR_SQUARE_LOCATION_ID"
+         class="btn btn--lime square-booking__btn"
+         target="_blank"
+         rel="noopener noreferrer"
+         aria-label="Book and pay deposit securely via Square Appointments">
+        Book &amp; Pay Deposit →
+      </a>
+
+      <div class="square-booking__features" aria-label="Booking features">
+        <div class="square-booking__feature">
+          <span aria-hidden="true">🔒</span> Secure checkout
+        </div>
+        <div class="square-booking__feature">
+          <span aria-hidden="true">📅</span> Real-time availability
+        </div>
+        <div class="square-booking__feature">
+          <span aria-hidden="true">↩</span> Easy rescheduling
+        </div>
+        <div class="square-booking__feature">
+          <span aria-hidden="true">✉</span> Instant confirmation
         </div>
       </div>
+
+      <p class="square-booking__note">
+        Powered by Square &middot; SSL encrypted &middot; No account needed to book
+      </p>
+
     </div>
   </section>
 
@@ -389,7 +595,8 @@
             <li><a href="#portfolio">Portfolio</a></li>
             <li><a href="#about">About</a></li>
             <li><a href="#testimonials">Reviews</a></li>
-            <li><a href="#contact">Book a Shoot</a></li>
+            <li><a href="#contact">Inquire</a></li>
+            <li><a href="#book">Book Online</a></li>
           </ul>
         </div>
 
@@ -422,6 +629,18 @@
     </div>
   </div>
   <div class="lightbox__backdrop" id="lightboxBackdrop" aria-hidden="true" hidden></div>
+
+  <!-- ── Supabase JS SDK (CDN) ────────────────────────────────────────
+       Used by main.js to save form submissions to your database.
+       No config needed here — set credentials in js/main.js CONFIG block.
+  ──────────────────────────────────────────────────────────────────── -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+  <!-- ── Calendly Widget ───────────────────────────────────────────────
+       Renders the scheduling widget inside .calendly-inline-widget.
+       Configure: replace YOUR_CALENDLY_USERNAME in the widget div above.
+  ──────────────────────────────────────────────────────────────────── -->
+  <script src="https://assets.calendly.com/assets/external/widget.js" async></script>
 
   <script src="js/main.js"></script>
 </body>

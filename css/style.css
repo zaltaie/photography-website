@@ -955,24 +955,255 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
 }
 
 /* ---------------------------------------------------------------
-   BOOKING CTA  (Contact section)
+   CONTACT — Inquiry Form + Calendly
 --------------------------------------------------------------- */
-.booking-cta {
-  background: var(--forest);
+.contact {
   padding: var(--s-32) 0;
-  text-align: center;
+  background: var(--parchment);
 }
 
-.booking-cta__inner {
-  max-width: 700px;
-  margin: 0 auto;
+.contact__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-12);
+  align-items: start;
+}
+
+.contact__col-title {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--charcoal);
+  margin-bottom: var(--s-6);
+  line-height: 1.25;
+}
+
+.contact__col-desc {
+  font-size: 0.9375rem;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: var(--s-6);
+}
+
+/* Contact details block below Calendly */
+.contact__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding-top: var(--s-8);
+  border-top: 1px solid var(--card-border);
+  margin-top: var(--s-8);
+}
+
+.contact__detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.contact__detail-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.contact__detail-value {
+  font-size: 0.9375rem;
+  color: var(--charcoal);
+  transition: color var(--ease);
+}
+a.contact__detail-value:hover { color: var(--forest); }
+
+/* ── Form ──────────────────────────────────────────────────── */
+.inquiry-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-5);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.form-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--charcoal);
+  letter-spacing: 0.01em;
+}
+
+.form-required { color: var(--teal); }
+
+.form-input,
+.form-select,
+.form-textarea {
+  padding: 0.75rem var(--s-4);
+  border: 1.5px solid var(--card-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--charcoal);
+  background: var(--white);
+  width: 100%;
+  transition: border-color var(--ease), box-shadow var(--ease);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder { color: var(--muted); }
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px rgba(30, 61, 47, 0.12);
+  background: var(--cream);
+}
+
+.form-input.is-error,
+.form-select.is-error { border-color: var(--error); box-shadow: 0 0 0 3px rgba(192,57,43,0.10); }
+
+.form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A7468' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.5rem;
+  cursor: pointer;
+}
+
+.form-textarea { resize: vertical; min-height: 110px; }
+
+.form-error {
+  font-size: 0.8125rem;
+  color: var(--error);
+  min-height: 1.1em;
+}
+
+.btn--submit {
+  width: 100%;
+  justify-content: center;
+  margin-top: var(--s-2);
+  padding: 1rem;
+  font-size: 0.9375rem;
+}
+
+.btn--submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.form-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.form-feedback--success {
+  background: rgba(30, 61, 47, 0.08);
+  border: 1px solid rgba(30, 61, 47, 0.20);
+  color: var(--forest);
+}
+
+.form-feedback--error {
+  background: rgba(192, 57, 43, 0.07);
+  border: 1px solid rgba(192, 57, 43, 0.20);
+  color: var(--error);
+}
+.form-feedback--error a { color: var(--error); text-decoration: underline; }
+
+/* ── Calendly Widget ───────────────────────────────────────── */
+.calendly-inline-widget {
+  min-width: 280px;
+  height: 620px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  background: var(--white);
+}
+
+/* Shown before Calendly is configured */
+.calendly-placeholder {
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--s-6);
+  justify-content: center;
+  gap: var(--s-4);
+  padding: var(--s-8);
+  text-align: center;
+  background: var(--cream);
 }
 
-.booking-cta__title {
+.calendly-placeholder__icon { font-size: 2.5rem; }
+
+.calendly-placeholder__title {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--charcoal);
+}
+
+.calendly-placeholder__body {
+  font-size: 0.9375rem;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 320px;
+}
+
+.calendly-placeholder__body code {
+  font-family: monospace;
+  font-size: 0.8125rem;
+  background: var(--parchment);
+  padding: 0.125rem 0.375rem;
+  border-radius: 3px;
+  color: var(--forest);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .contact__grid { grid-template-columns: 1fr; }
+  .calendly-inline-widget { height: 580px; }
+}
+@media (max-width: 580px) {
+  .form-row { grid-template-columns: 1fr; }
+}
+
+/* ---------------------------------------------------------------
+   SQUARE APPOINTMENTS — Secure Online Booking
+--------------------------------------------------------------- */
+.square-booking {
+  background: var(--forest);
+  padding: var(--s-24) 0;
+  text-align: center;
+}
+
+.square-booking__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-8);
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.square-booking__title {
   font-family: var(--font-heading);
   font-size: clamp(1.875rem, 3.5vw, 3rem);
   font-weight: 700;
@@ -981,20 +1212,21 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
   letter-spacing: -0.02em;
 }
 
-.booking-cta__sub {
+.square-booking__sub {
   font-size: 1.0625rem;
-  color: rgba(255,255,255,0.70);
-  line-height: 1.65;
+  color: rgba(255,255,255,0.72);
+  line-height: 1.7;
+  max-width: 560px;
 }
 
-.booking-cta__actions {
-  margin-top: var(--s-2);
+.square-booking__btn {
+  font-size: 1rem;
+  padding: 1.125rem 2.5rem;
 }
 
-.booking-cta__details {
+.square-booking__features {
   display: flex;
-  align-items: center;
-  gap: var(--s-6);
+  gap: var(--s-8);
   flex-wrap: wrap;
   justify-content: center;
   padding-top: var(--s-6);
@@ -1002,38 +1234,23 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
   width: 100%;
 }
 
-.booking-cta__detail {
+.square-booking__feature {
   display: flex;
-  flex-direction: column;
-  gap: var(--s-1);
-  text-align: center;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.65);
 }
 
-.booking-cta__detail-label {
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--teal);
-}
-
-.booking-cta__detail-value {
-  font-size: 0.9375rem;
-  color: rgba(255,255,255,0.85);
-  transition: color var(--ease);
-}
-a.booking-cta__detail-value:hover { color: var(--white); }
-
-.booking-cta__detail-divider {
-  width: 1px;
-  height: 36px;
-  background: rgba(255,255,255,0.15);
-  flex-shrink: 0;
+.square-booking__note {
+  font-size: 0.8125rem;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 0.03em;
 }
 
 @media (max-width: 640px) {
-  .booking-cta__detail-divider { display: none; }
-  .booking-cta__details { gap: var(--s-8); }
+  .square-booking__features { gap: var(--s-4); }
+  .square-booking__feature { font-size: 0.8125rem; }
 }
 
 /* ---------------------------------------------------------------
