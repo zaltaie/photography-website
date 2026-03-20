@@ -10,7 +10,8 @@
  *  6. Footer year
  *  7. Smooth scroll
  *  8. Hero BG scale-in after load
- *  9. Contact form — validation, Supabase, Formspree
+ *  9. FAQ accordion
+ * 10. Contact form — validation, Supabase, Formspree
  */
 
 (function () {
@@ -272,7 +273,39 @@
   }
 
   /* =====================================================
-     9. CONTACT FORM — validation + Supabase + Formspree
+     9. FAQ ACCORDION
+  ===================================================== */
+  document.querySelectorAll('.faq__question').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      var answerId = btn.getAttribute('aria-controls');
+      var answer   = document.getElementById(answerId);
+
+      /* Close all other open items first */
+      document.querySelectorAll('.faq__question[aria-expanded="true"]').forEach(function (other) {
+        if (other !== btn) {
+          other.setAttribute('aria-expanded', 'false');
+          var otherId = other.getAttribute('aria-controls');
+          var otherAnswer = document.getElementById(otherId);
+          if (otherAnswer) otherAnswer.hidden = true;
+        }
+      });
+
+      /* Toggle this item */
+      btn.setAttribute('aria-expanded', String(!expanded));
+      if (answer) answer.hidden = expanded;
+    });
+
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        btn.click();
+      }
+    });
+  });
+
+  /* =====================================================
+     10. CONTACT FORM — validation + Supabase + Formspree
   ===================================================== */
   var inquiryForm    = document.getElementById('inquiryForm');
   var inquirySubmit  = document.getElementById('inquirySubmit');
